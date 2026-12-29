@@ -1,0 +1,1 @@
+{"name":"papertrail","private":true,"type":"module","scripts":{"start":"npm run build && node server.ts","build":"tsc && vite build","test":"node --test tests.ts"}}
