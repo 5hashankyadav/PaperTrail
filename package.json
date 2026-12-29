@@ -1,1 +1,23 @@
-{"name":"papertrail","private":true,"type":"module","scripts":{"start":"npm run build && node server.ts","build":"tsc && vite build","test":"node --test tests.ts"}}
+{
+  "name": "papertrail",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npm run build && node server.ts",
+    "build": "tsc && vite build",
+    "test": "node --test tests.ts"
+  },
+  "dependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "express": "^5.3.0",
+    "lucide-react": "^1.96.0",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
