@@ -1,7 +1,5 @@
 # PaperTrail
 
-[Shashank](https://github.com/5hashankyadav) · Globeia engineering internship take-home
-
 PaperTrail helps an operations team spot late document orders and decide which ten to work on this morning. Customers can look up their progress without seeing staff notes.
 
 The app uses React and TypeScript, with Express serving the Vite build and a SQLite database accessed through Node’s built-in `node:sqlite` module.
