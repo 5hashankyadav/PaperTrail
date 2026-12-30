@@ -50,4 +50,12 @@ One AI-generated test initially classified PT-1010 as at risk. Its seven working
 
 I’d add a follow-up date for holds and a way for staff to review possible duplicates. The dashboard refreshes after an edit or reload, so another operator’s changes can take time to appear.
 
-**Keep this demo local.** The tracking endpoint returns only the stage and gives the same error for a mismatched reference or email. The staff endpoints have no login, so anyone with server access can read and change orders. Before hosting it, I’d restrict those endpoints to authenticated staff, use verified identities in the audit log and rate-limit customer lookups.
+## Hosted demo
+
+[Deploy on Render](https://render.com/deploy?repo=https://github.com/5hashankyadav/PaperTrail) using the free web service in [render.yaml](render.yaml). Set a unique, random ASCII password for `REVIEWER_PASSWORD` in Render and share it privately with reviewers. Never commit it. Use HTTPS.
+
+- Open `/` with username `reviewer` and the configured password. The staff API requires the same credentials. Local development without the variable is restricted to loopback.
+- Open `/track` for customer lookup without the staff password. Use fictional data only. The sample email addresses are public in this repository.
+- The free instance can sleep. Its SQLite changes are temporary and can disappear after restarts, sleep or redeployment. Use a persistent disk for durable storage.
+
+This shared password is for the demo only. A real deployment needs individual staff accounts, verified audit identities and rate limits on customer lookups.

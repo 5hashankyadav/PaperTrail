@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: papertrail
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node server.ts
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: REVIEWER_PASSWORD
+        sync: false
