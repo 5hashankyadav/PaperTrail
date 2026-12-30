@@ -1,10 +1,14 @@
 # PaperTrail
 
-A React and TypeScript dashboard for document orders. Express serves the built Vite app and a SQLite API. Use locally with the fictional data only.
+[Shashank](https://github.com/5hashankyadav) · Globeia engineering internship take-home
 
-## Run
+PaperTrail helps an operations team spot late document orders and decide which ten to work on this morning. Customers can look up their progress without seeing staff notes.
 
-Use Node 24.22 or later in the Node 24 series, with npm. From the repository root run
+The app uses React and TypeScript, with Express serving the Vite build and a SQLite database accessed through Node’s built-in `node:sqlite` module.
+
+## Run locally
+
+Use Node.js 24.22 or a newer 24.x release with npm. After cloning, open a terminal in the folder containing `package.json` and `package-lock.json`.
 
 ```sh
 npm ci
@@ -12,32 +16,40 @@ npm test
 npm start
 ```
 
-Open [operations](http://localhost:3000) or [customer tracking](http://localhost:3000/track). Try PT-1003 with mei.tanaka@example.com. Click any order reference to edit it or read its history. The initial dashboard has 12 orders, 4 late, 4 at risk and 2 on hold. Holds can overlap the risk counts.
+Leave the terminal open. The first start creates `papertrail.sqlite` and imports [the sample orders](orders.json). Restarting preserves changes. To try a fresh dataset, set `DB_FILE` to a new filename before starting.
 
-Startup type-checks and builds the client. The server inserts missing references from orders.json without overwriting existing orders in papertrail.sqlite. Set DB_FILE to a new filename for a fresh demo. Tests use a separate in-memory database. Restart after editing source.
+## Try the two views
 
-## Decisions
-
-- Change today in rules.ts and restart to simulate another day. Sample expectations in tests.ts refer to the assigned Monday. Calendar arithmetic uses UTC and ISO dates. Counting starts after receipt, skips weekends and includes public holidays. A Saturday receipt starts counting on Monday.
-- Due today through the second following working day counts as at risk. Delivered orders are complete regardless of deadline. Holds keep the clock running so delays stay visible. Resuming restarts stageSince. The business date is simulated, while history records the actual UTC time and sorts by event ID.
-- Keep PT-1007 and PT-1008 separate until someone confirms duplication. Normalize emails at import and lookup. Preserve PT-1009's missing reason and show a warning. Require a reason on every new hold. History begins with changes made here.
-- The API accepts an action, actor, version and optional reason. The server computes the destination. A version check rejects stale edits with HTTP 409. The update and audit insert commit together.
-- Customer lookup sends both fields by POST, uses a generic mismatch response and returns only the stage. The React page maps it to a message without promising a delivery date or exposing notes.
+1. Open the [operations dashboard](http://localhost:3000). A fresh database shows **12 orders, 4 late, 4 at risk and 2 on hold**. Filter by **Late** and **On hold** together to find PT-1009. Open it to see its previous stage and the missing reason from the spreadsheet.
+2. Open PT-1003, enter your name and put it on hold with a reason. In [customer tracking](http://localhost:3000/track), enter `PT-1003` and `mei.tanaka@example.com`. The customer sees a pause message. The reason and operator name stay in the operations view.
+3. Resume PT-1003. It returns to **Received**. Its history keeps both changes and the original hold reason.
 
 ## Morning 10
 
-Start with open orders. Sort by the earlier of the service deadline and customer need, then by oldest stage entry and finally reference. Take ten before applying search or filters. The queue shows the date behind each choice. This keeps overdue orders visible and brings forward tight customer deadlines even when the service target looks safe. Held orders count because chasing a blocker can be useful work.
+I’d start with the earlier of the service due date and the date the customer needs the document. For example, Priya’s fingerprinting orders are due January 13, but she needs them January 12. The queue uses January 12 while the dashboard keeps the service deadline visible.
 
-A long-running hold waiting for an embassy reply could occupy a slot every day despite having no useful next action. I’d ask the lead which orders she skips, how often she follows up and whether a reminder date would help. I’d also ask whether the two Priya references represent separate jobs.
+[The ranking function](rules.ts) excludes delivered orders, sorts by that earlier date and takes the first ten. Ties favor the longest wait in the current stage, then the order reference. Each row shows which date drove its position. A held order can still be worth a call.
 
-## Learning and ownership
+One weak spot is an overdue order waiting on an embassy that won’t reply until Friday. It could take a slot every morning. Before adding a follow-up date, I’d ask the lead which orders she skipped yesterday and when she’d want to see them again.
 
-Candidate notes to complete before submitting
+## Rules and data decisions
 
-- Which tool was new to you? One candidate is Node's built-in node:sqlite if unfamiliar. Try changing an order, restarting the server and comparing the result with an in-memory test. Describe the resource you used, what confused you and how you resolved it.
-- Codex generated the implementation, tests, documentation and captioned walkthrough. It ran HTTP tests and exercised the UI in Chromium. Its first test expected PT-1010 to be at risk. Counting Dec 31, Jan 1 and Jan 4–8 gives seven working days, so it corrected the expectation to late. Add what you personally verified or changed.
-- Record your own approximate time spent and any remaining gaps.
+- **Calendar.** Change `today` in [rules.ts](rules.ts) and restart to move the simulation from Monday, January 11, 2027. The sample tests assume that date. Day one is the first weekday after receipt. Holidays count if they fall on weekdays. Police certificates take 10 working days, apostilles 7 and fingerprinting 3.
+- **Deadlines.** An open order is late after its due date and at risk from two working days before it through the due date. Holds keep the clock running. Delivered orders leave both groups.
+- **Spreadsheet gaps.** PT-1007 and PT-1008 have distinct references, so both remain until someone confirms a duplicate. PT-1009 keeps its missing reason. Every new hold requires one. Email matching ignores case and surrounding whitespace.
+- **History.** Resuming resets `stageSince` to the simulated date. The audit log uses actual UTC timestamps and records only changes made in the app.
+- **Concurrent edits.** [The API](app.ts) determines the next stage from the stored order. If two operators open the same order and both click advance, the second request gets HTTP 409. Saving the change and its history entry in one SQLite transaction keeps them together.
 
-## Limits and next steps
+## Local setup and AI use
 
-There is no login. Anyone with server access can call the operations endpoints, see customer data and change orders. Keep this demo private. Before deployment, require staff authentication and authorization, separate public access, rate-limit lookups and use verified identities for history. The queue refreshes after your own updates or a reload. Next I would add a follow-up date for holds and a review flow for possible duplicates.
+I used ChatGPT and Codex to generate the implementation, tests, documentation and captioned walkthrough. I ran the tests locally and opened both pages on Windows. My first install failed because I ran `npm ci` one directory above the extracted project. Moving into the folder with the lockfile fixed it.
+
+Codex ran the [five automated tests](tests.ts) and exercised the app in Chromium. The API test uses an in-memory SQLite database so it can change orders without affecting the demo.
+
+One AI-generated test initially classified PT-1010 as at risk. Its seven working days were December 31, January 1 and January 4–8. That made it late on January 11. Codex corrected the test expectation.
+
+## What I’d do next
+
+I’d add a follow-up date for holds and a way for staff to review possible duplicates. The dashboard refreshes after an edit or reload, so another operator’s changes can take time to appear.
+
+**Keep this demo local.** The tracking endpoint returns only the stage and gives the same error for a mismatched reference or email. The staff endpoints have no login, so anyone with server access can read and change orders. Before hosting it, I’d restrict those endpoints to authenticated staff, use verified identities in the audit log and rate-limit customer lookups.
