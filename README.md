@@ -54,7 +54,7 @@ One AI-generated test initially classified PT-1010 as at risk. Its seven working
 
 ## Time spent and next steps
 
-I spent about **4 hours** on PaperTrail.
+I spent about **5 hours** on PaperTrail.
 
 I’d add a follow-up date for holds and a way for staff to review possible duplicates. The dashboard refreshes after an edit or reload, so another operator’s changes can take time to appear.
 
