@@ -38,15 +38,23 @@ One weak spot is an overdue order waiting on an embassy that won’t reply until
 - **History.** Resuming resets `stageSince` to the simulated date. The audit log uses actual UTC timestamps and records only changes made in the app.
 - **Concurrent edits.** [The API](app.ts) determines the next stage from the stored order. If two operators open the same order and both click advance, the second request gets HTTP 409. Saving the change and its history entry in one SQLite transaction keeps them together.
 
+## What I learned with `node:sqlite`
+
+Node’s built-in SQLite module was new to me. I learned how it handles storage by running the tests and the app locally. The confusing part was how the [API test](tests.ts) could put PT-1003 on hold while the same order still showed up as Received on a fresh dashboard.
+
+The difference is the path passed to [`DatabaseSync`](app.ts). The [server](server.ts) opens `papertrail.sqlite` by default, so edits survive a restart. The test uses `:memory:`, so its changes disappear when the connection closes.
+
 ## Local setup and AI use
 
 I used ChatGPT and Codex to generate the implementation, tests, documentation and captioned walkthrough. I ran the tests locally and opened both pages on Windows. My first install failed because I ran `npm ci` one directory above the extracted project. Moving into the folder with the lockfile fixed it.
 
-Codex ran the [five automated tests](tests.ts) and exercised the app in Chromium. The API test uses an in-memory SQLite database so it can change orders without affecting the demo.
+Codex ran the [five automated tests](tests.ts) and exercised the app in Chromium.
 
 One AI-generated test initially classified PT-1010 as at risk. Its seven working days were December 31, January 1 and January 4–8. That made it late on January 11. Codex corrected the test expectation.
 
-## What I’d do next
+## Time spent and next steps
+
+I spent about **4 hours** on PaperTrail.
 
 I’d add a follow-up date for holds and a way for staff to review possible duplicates. The dashboard refreshes after an edit or reload, so another operator’s changes can take time to appear.
 
